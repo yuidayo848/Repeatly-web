@@ -207,7 +207,7 @@ const ready = () => {
 
 function startLoop() {
   if (!ready()) return;
-  if (!C.isComplete(loop())) return toast('始点（A）と終点（B）の両方を指定してください');
+  if (!C.isComplete(loop())) return toast('始点と終点の両方を指定してください');
   looping = true;
   repsDone = 0;
   player.setPlaybackRate(loop().speed);
@@ -421,7 +421,7 @@ function setPoint(which, time) {
   if (C.isComplete(l)) looping = true;
   render();
   if (fromNow) {
-    const name = which === 'start' ? '始点 A' : '終点 B';
+    const name = which === 'start' ? '始点' : '終点';
     toast(wasComplete ? `区間 ${loopIndex() + 1} の${name}を ${C.formatTime(t)} に変更` : `${name}：${C.formatTime(t)}`);
   }
 }
@@ -699,7 +699,10 @@ function renderFavorites() {
   const button = $('starCurrent');
   button.classList.toggle('hidden', !song);
   button.classList.toggle('on', !!song?.star);
-  button.replaceChildren(icon('star', !!song?.star), el('span', '', 'お気に入り'));
+  button.replaceChildren(icon('star', !!song?.star));
+  button.title = 'お気に入り';
+  button.setAttribute('aria-label', 'お気に入り');
+  button.classList.add('iconOnly');
   button.setAttribute('aria-pressed', String(!!song?.star));
 }
 

@@ -992,6 +992,20 @@ function toggleWide() {
 $('wideBtn').onclick = toggleWide;
 if (prefs.wide) toggleWide();
 
+// ---- ダーク／ライトの切り替え ----
+function applyTheme() {
+  const light = prefs.theme === 'light';
+  document.documentElement.classList.toggle('light', light);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#fafafa' : '#0f0f0f');
+  $('themeBtn').textContent = light ? 'ダーク' : 'ライト';
+}
+$('themeBtn').onclick = () => {
+  prefs.theme = prefs.theme === 'light' ? 'dark' : 'light';
+  savePrefs();
+  applyTheme();
+};
+applyTheme();
+
 $('addForm').onsubmit = (e) => {
   e.preventDefault();
   const text = $('addUrl').value;

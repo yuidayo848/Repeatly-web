@@ -130,3 +130,37 @@ dialog h2 { font-size: 15px; margin: 4px 0 8px; }
 @media (pointer: coarse) and (min-width: 1001px) {
   #playerBox { max-width: calc(max(260px, 100dvh - 370px) * var(--ar)); }
 }
+
+/* ライトモード（ボタンで切り替える。指定がなければダーク） */
+:root.light { color-scheme: light; }
+.light body { background: #fafafa; color: #1a1a1a; }
+.light button, .light input, .light select { color: #1a1a1a; }
+.light button, .light select { background: #fff; border-color: #c4c4c4; }
+.light button:hover, .light select:hover { background: #ececec; }
+.light input[type=text] { background: #fff; border-color: #c4c4c4; }
+.light header, .light aside { border-color: #ddd; }
+.light .muted, .light .label { color: #666; }
+.light .card { background: #fff; border-color: #ddd; }
+.light .divider { background: #ccc; }
+.light #chips button.selected, .light button.view.active { background: #cfe6fb; border-color: #1673c4; }
+.light #chips button.playing { box-shadow: 0 0 0 2px #2e8b2e; }
+.light #loopStatus { color: #1f7a1f; }
+.light #track .base { background: #ccc; }
+.light #now { background: #111; }
+.light .song:hover, .light .folder:hover { background: #ececec; }
+.light .song.current, .light .folder.drop, .light .song.drop, .light #songs.drop { background: #dcedfc; border-color: #1673c4; }
+.light .song .side button, .light .folder button { background: none; color: #777; }
+.light .song .side button:hover, .light .folder button:hover { color: #000; }
+.light .song .side button.on, .light .song .side button.star.on { color: #c58a00; }
+.light #starCurrent.on { color: #9a6a00; border-color: #c58a00; }
+.light #empty, .light #error { background: #eee; color: #444; }
+.light #error a { color: #0b66b3; }
+.light dialog { background: #fff; color: #1a1a1a; border-color: #bbb; }
+.light #toast { background: #222; color: #fff; }
+.light #toast button { background: #444; color: #fff; border-color: #777; }
+@media (max-width: 600px) {
+  header { gap: 6px; padding: 8px; }
+  header button, #addForm button { padding: 6px 8px; }
+  #addForm { gap: 6px; min-width: 0; }
+  #addUrl { width: 0; }
+}

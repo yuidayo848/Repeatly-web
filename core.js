@@ -31,8 +31,10 @@
 
   // YouTube の URL（または動画ID）から動画ID を取り出す。違えば null
   function parseVideoId(text) {
-    const t = String(text || '').trim();
+    let t = String(text || '').trim();
     if (/^[\w-]{11}$/.test(t)) return t;
+    // 「曲名 https://…」のように文章が付いていたら、URL の部分だけを使う
+    if (/\s/.test(t)) t = (t.match(/https?:\/\/\S+/) || [t])[0];
     let url;
     try {
       url = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`);

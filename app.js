@@ -8,6 +8,7 @@ let song = null; // 今開いている曲
 let player = null;
 let playerReady = false;
 let loadedId = null; // プレーヤーに読み込んだ動画
+let freshCue = false; // 読み込んだばかりで、まだ一度も再生していない
 let looping = false; // 区間を繰り返しているかどうか
 let lastLoopId = null; // Q キーで戻すための、直前に選んでいた区間
 let repsDone = 0;
@@ -120,6 +121,7 @@ function cue() {
   if (!playerReady || !song) return;
   prevTime = null;
   loadedId = song.id;
+  freshCue = true;
   $('error').classList.add('hidden');
   player.cueVideoById({ videoId: song.id, startSeconds: C.isComplete(loop()) ? loop().start : 0 });
 }
@@ -269,7 +271,11 @@ function restart() {
 
 function skip(delta) {
   if (!ready() || isCued()) return;
-  seek(C.clamp(position() + delta, 0, duration()));
+  const l = loop();
+  let to = C.clamp(position() + delta, 0, duration());
+  // 繰り返し中に早送りで終点を越えたら、区間の頭へ戻す（区間の外へ抜けたままにしない）
+  if (looping && C.isComplete(l) && delta > 0 && position() < l.end && to >= l.end) to = l.start;
+  seek(to);
 }
 
 function reachEnd() {
@@ -313,7 +319,9 @@ function onStateChange(event) {
   if (s === 1) {
     if (waitTimer) cancelWait();
     // 再生開始時に、覚えている速度を反映する
-    if (lastState !== 2 && lastState !== 3) player.setPlaybackRate(speed());
+    // 曲を開いて最初の再生は、直前の状態に関係なく必ず反映する（読み込み中を挟むと反映されないことがあった）
+    if (freshCue || (lastState !== 2 && lastState !== 3)) player.setPlaybackRate(speed());
+    freshCue = false;
     if (duration()) renderTrack();
   }
   // 区間の終わりが動画の最後にある場合
@@ -392,7 +400,7 @@ function addLoop() {
 function setPoint(which, time) {
   if (!ready()) return;
   const fromNow = time === undefined;
-  if (fromNow && isCued()) return toast('一度再生してから押してください');
+  if (fromNow && isCued()) return toast('再生が始まってから押してください（広告の間は使えません）');
   const max = duration() || Infinity;
   const t = Math.round(C.clamp(fromNow ? position() : time, 0, max) * 100) / 100;
   let l = loop();
@@ -1054,7 +1062,9 @@ setInterval(() => {
   }
 }, 300);
 
-setInterval(tick, 25);
+// 画面が隠れている（最小化など）と通常のタイマーは1秒間隔に落とされるので、別の処理（Worker）で時間を刻む
+const ticker = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 25)'])));
+ticker.onmessage = tick;
 
 // ---- 起動 ----
 (async () => {

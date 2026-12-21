@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0f0f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Repeatly</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="logoFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#7b61ff"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#logoFill)"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 31v-3a9 9 0 0 1 9-9h21M40 12l7 7-7 7"/><path d="M48 33v3a9 9 0 0 1-9 9H18M24 38l-7 7 7 7"/></g></svg>Repeatly</h1>
+    <form id="addForm">
+      <input id="addUrl" type="text" placeholder="YouTube の動画の URL を貼り付けて追加" autocomplete="off">
+      <button type="submit">追加</button>
+    </form>
+    <button id="wideBtn">動画を大きく</button>
+  </header>
+
+  <main>
+    <section id="stage">
+      <div id="playerBox">
+        <div id="player"></div>
+        <div id="empty">右の一覧から曲を選んでください。<br>まだ無い場合は、上の欄に YouTube の URL を貼り付けます。</div>
+        <div id="count" class="hidden"></div>
+        <div id="error" class="hidden"></div>
+      </div>
+      <div class="row titleRow"><div id="songTitle" class="grow"></div><button id="starCurrent" class="hidden"></button></div>
+
+      <div id="controls" class="hidden">
+        <div class="card transport">
+          <button id="playBtn">再生／停止</button>
+          <button id="pointA">始点 A</button>
+          <button id="pointB">終点 B</button>
+          <span class="divider"></span>
+          <button id="restartBtn">頭出し</button>
+          <button id="backBtn" title="← キー">−5秒</button>
+          <button id="forwardBtn" title="→ キー">＋5秒</button>
+          <span class="divider"></span>
+          <span class="muted">速度</span>
+          <button id="slower" title="S キー">−0.05</button>
+          <output id="speedValue"></output>
+          <button id="faster" title="D キー">＋0.05</button>
+          <input id="speedRange" type="range" min="0.25" max="2" step="0.05" class="grow" title="W キーで等速">
+        </div>
+
+        <div class="card">
+          <div class="row wrap" id="chips"><span id="loopStatus"></span></div>
+          <p id="guide" class="muted">再生して、弾きたい所の頭で「始点 A」、終わりで「終点 B」を押すと、すぐに繰り返しが始まります。</p>
+          <div id="editor">
+            <div class="points">
+              <div class="row" data-point="start">
+                <span class="label">始点</span>
+                <button data-nudge="-1">−1</button><button data-nudge="-0.1">−0.1</button>
+                <input type="text" class="time" placeholder="--:--">
+                <button data-nudge="0.1">＋0.1</button><button data-nudge="1">＋1</button>
+                <button data-now>今の位置 (A)</button>
+              </div>
+              <div class="row" data-point="end">
+                <span class="label">終点</span>
+                <button data-nudge="-1">−1</button><button data-nudge="-0.1">−0.1</button>
+                <input type="text" class="time" placeholder="--:--">
+                <button data-nudge="0.1">＋0.1</button><button data-nudge="1">＋1</button>
+                <button data-now>今の位置 (B)</button>
+              </div>
+            </div>
+            <div id="track">
+              <div class="base"></div><div id="range"></div><div id="now"></div>
+              <div class="handle" data-handle="start">A</div>
+              <div class="handle" data-handle="end">B</div>
+            </div>
+            <div class="row muted"><span id="trackFrom" class="grow"></span><span id="trackTo"></span></div>
+            <div class="row wrap">
+              <label>回数 <select id="repeat"></select></label>
+              <label>頭で待つ <select id="wait"></select></label>
+              <label><input id="speedUp" type="checkbox"> だんだん速く（1周ごとに+0.05、等速まで）</label>
+            </div>
+            <div class="row">
+              <input id="loopName" type="text" class="grow" maxlength="40" placeholder="区間の名前（例：イントロ、サビ、ソロ前半）">
+              <button id="deleteLoop">この区間を削除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="row">
+        <button id="showAll" class="grow view">すべて</button>
+        <button id="showFavorites" class="grow view">お気に入り</button>
+      </div>
+      <div class="row">
+        <input id="search" type="text" class="grow" placeholder="曲を探す">
+        <select id="sort">
+          <option value="manual">自分で並べた順</option>
+          <option value="added">追加が新しい順</option>
+          <option value="opened">最近練習した順</option>
+          <option value="title">曲名順</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="newFolder">＋ 新しいフォルダー</button>
+        <span class="muted">ドラッグで移動・並べ替え</span>
+      </div>
+      <div id="songs"></div>
+      <div class="row backupRow"><button id="exportBtn" class="grow">曲を書き出す</button><button id="importBtn" class="grow">読み込む</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
+    </aside>
+  </main>
+
+  <dialog id="move">
+    <h2>移動先のフォルダー</h2>
+    <div id="moveList"></div>
+    <div class="row"><span class="grow"></span><button id="closeMove">やめる</button></div>
+  </dialog>
+
+  <div id="toast" class="hidden"></div>
+
+  <script src="core.js"></script>
+  <script src="backend.js"></script>
+  <script src="app.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>

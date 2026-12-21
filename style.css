@@ -165,7 +165,27 @@ dialog h2 { font-size: 15px; margin: 4px 0 8px; }
 
 /* 一覧を隠したら、空いた横幅まで動画を広げる（縦横比はそのまま。画面の高さは超えない） */
 body.wide #playerBox { max-width: calc((100dvh - 80px) * var(--ar)); }
+
+/* 切り替えスイッチ（右がオン＝ダーク） */
+.switch, .switch:hover, .light .switch, .light .switch:hover { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px; }
+.switch .slot { position: relative; width: 40px; height: 22px; border-radius: 11px; background: #b9b9b9; transition: background .15s; }
+.switch .knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch[aria-checked="true"] .slot { background: #2f7fc4; }
+.switch[aria-checked="true"] .knob { transform: translateX(18px); }
+.switch .sun, .switch .moon { opacity: .45; }
+.switch[aria-checked="false"] .sun, .switch[aria-checked="true"] .moon { opacity: 1; }
+.iconOnly { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding: 6px 9px; }
+/* 一覧の開閉：開いているときは閉じる向き、閉じているときは開く向き */
+body.wide #wideBtn .arrow { transform: rotate(180deg); }
+@media (max-width: 1000px) {
+  #wideBtn .arrow { transform: rotate(90deg); }
+  body.wide #wideBtn .arrow { transform: rotate(-90deg); }
+}
+.card.transport { gap: 6px; }
+.card.transport .divider { margin: 0 3px; }
+#speedValue { background: none; border-color: transparent; padding: 4px 0; width: 78px; }
 /* 全画面 */
 #fsExit { display: none; }
-#playerBox:fullscreen, body.wide #playerBox:fullscreen { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; margin: 0; border-radius: 0; }
-#playerBox:fullscreen #fsExit { display: block; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); z-index: 5; background: rgba(0,0,0,.55); color: #fff; border: 1px solid #888; opacity: .75; }
+body.full #playerBox { position: fixed; inset: 0; margin: auto; z-index: 20; width: min(100vw, calc(100vh * var(--ar))); height: min(100vh, calc(100vw / var(--ar))); width: min(100vw, calc(100dvh * var(--ar))); height: min(100dvh, calc(100vw / var(--ar))); max-width: none; border-radius: 0; box-shadow: 0 0 0 100vmax #000; }
+body.full #fsExit { display: inline-flex; position: fixed; left: 8px; top: 50%; transform: translateY(-50%); z-index: 25; background: rgba(0,0,0,.55); color: #fff; border: 1px solid #888; opacity: .7; }
+#toast { z-index: 30; }

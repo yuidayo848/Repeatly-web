@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <title>Repeatly</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -16,8 +16,8 @@
       <input id="addUrl" type="text" placeholder="YouTube の動画の URL を貼り付けて追加" autocomplete="off">
       <button type="submit">追加</button>
     </form>
-    <button id="themeBtn" title="画面の明るさを切り替え"></button>
-    <button id="wideBtn">一覧を隠す</button>
+    <button id="themeBtn" class="switch" role="switch" title="ダークモード" aria-label="ダークモード"><svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg><span class="slot"><span class="knob"></span></span><svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    <button id="wideBtn" class="iconOnly"><svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   </header>
 
   <main>
@@ -26,26 +26,27 @@
         <div id="player"></div>
         <div id="empty">右の一覧から曲を選んでください。<br>まだ無い場合は、上の欄に YouTube の URL を貼り付けます。</div>
         <div id="count" class="hidden"></div>
-        <button id="fsExit">全画面を終了</button>
+        <button id="fsExit" class="iconOnly" title="全画面を終了" aria-label="全画面を終了"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
         <div id="error" class="hidden"></div>
       </div>
-      <div class="row titleRow"><div id="songTitle" class="grow"></div><button id="starCurrent" class="hidden"></button></div>
+      <div class="row titleRow"><div id="songTitle" class="grow"></div></div>
 
       <div id="controls" class="hidden">
         <div class="card transport">
           <button id="pointA">始点 A</button>
           <button id="pointB">終点 B</button>
           <span class="divider"></span>
-          <button id="fsBtn">全画面</button>
           <button id="restartBtn">頭出し</button>
           <button id="backBtn" title="← キー">−5秒</button>
           <button id="forwardBtn" title="→ キー">＋5秒</button>
           <span class="divider"></span>
           <span class="muted">速度</span>
           <button id="slower" title="S キー">−0.05</button>
-          <output id="speedValue"></output>
+          <button id="speedValue" title="押すと等速（1.00倍）に戻る"></button>
           <button id="faster" title="D キー">＋0.05</button>
-          <input id="speedRange" type="range" min="0.25" max="2" step="0.05" class="grow" title="W キーで等速">
+          <span class="divider"></span>
+          <button id="fsBtn" class="iconOnly" title="全画面" aria-label="全画面"><svg class="icon " aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+          <button id="starCurrent" class="hidden"></button>
         </div>
 
         <div class="card">
@@ -58,14 +59,14 @@
                 <button data-nudge="-1">−1</button><button data-nudge="-0.1">−0.1</button>
                 <input type="text" class="time" placeholder="--:--">
                 <button data-nudge="0.1">＋0.1</button><button data-nudge="1">＋1</button>
-                <button data-now>今の位置 (A)</button>
+                
               </div>
               <div class="row" data-point="end">
                 <span class="label">終点</span>
                 <button data-nudge="-1">−1</button><button data-nudge="-0.1">−0.1</button>
                 <input type="text" class="time" placeholder="--:--">
                 <button data-nudge="0.1">＋0.1</button><button data-nudge="1">＋1</button>
-                <button data-now>今の位置 (B)</button>
+                
               </div>
             </div>
             <div id="track">
@@ -119,9 +120,9 @@
 
   <div id="toast" class="hidden"></div>
 
-  <script src="core.js"></script>
-  <script src="backend.js"></script>
-  <script src="app.js"></script>
+  <script src="core.js?v=3"></script>
+  <script src="backend.js?v=3"></script>
+  <script src="app.js?v=3"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>

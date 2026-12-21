@@ -699,7 +699,8 @@ function renderFavorites() {
   const button = $('starCurrent');
   button.classList.toggle('hidden', !song);
   button.classList.toggle('on', !!song?.star);
-  button.replaceChildren(icon('star', !!song?.star), el('span', '', song?.star ? 'お気に入り' : 'お気に入りに入れる'));
+  button.replaceChildren(icon('star', !!song?.star), el('span', '', 'お気に入り'));
+  button.setAttribute('aria-pressed', String(!!song?.star));
 }
 
 function setFavoritesView(value) {
@@ -773,7 +774,6 @@ const setValue = (input, value) => { if (document.activeElement !== input) input
 function renderSpeed() {
   const v = speed();
   $('speedValue').textContent = `${v.toFixed(2)}倍`;
-  if (dragging !== 'speed') $('speedRange').value = v;
 }
 
 function renderStatus() {
@@ -912,17 +912,14 @@ $('backBtn').onclick = () => skip(-5);
 $('forwardBtn').onclick = () => skip(5);
 $('slower').onclick = () => { setSpeed(speed() - 0.05); save(); };
 $('faster').onclick = () => { setSpeed(speed() + 0.05); save(); };
-$('speedRange').addEventListener('pointerdown', () => { if (song) snapshot(); dragging = 'speed'; });
-$('speedRange').oninput = (e) => setSpeed(Number(e.target.value), false);
-$('speedRange').onchange = (e) => { dragging = null; save(); e.target.blur(); };
+$('speedValue').onclick = () => { setSpeed(1); save(); };
 
 for (const row of document.querySelectorAll('[data-point]')) {
   const which = row.dataset.point;
   for (const button of row.querySelectorAll('[data-nudge]')) {
     button.onclick = () => setPoint(which, loop()[which] + Number(button.dataset.nudge));
   }
-  row.querySelector('[data-now]').onclick = () => setPoint(which);
-  row.querySelector('.time').onchange = (e) => {
+    row.querySelector('.time').onchange = (e) => {
     const t = C.parseTime(e.target.value);
     e.target.blur();
     if (t === null) { toast('1:23.5 の形で入力してください'); render(); } else setPoint(which, t);
@@ -986,8 +983,14 @@ $('sort').onchange = (e) => { prefs.sort = e.target.value; savePrefs(); renderLi
 function toggleWide() {
   prefs.wide = document.body.classList.toggle('wide');
   savePrefs();
-  $('wideBtn').textContent = prefs.wide ? '一覧を表示' : '一覧を隠す';
+  labelWide();
 }
+function labelWide() {
+  const text = prefs.wide ? '一覧を表示' : '一覧を隠す';
+  $('wideBtn').title = text;
+  $('wideBtn').setAttribute('aria-label', text);
+}
+labelWide();
 $('wideBtn').onclick = toggleWide;
 if (prefs.wide) toggleWide();
 
@@ -996,7 +999,7 @@ function applyTheme() {
   const light = prefs.theme === 'light';
   document.documentElement.classList.toggle('light', light);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#fafafa' : '#0f0f0f');
-  $('themeBtn').textContent = light ? 'ダーク' : 'ライト';
+  $('themeBtn').setAttribute('aria-checked', String(!light));
 }
 $('themeBtn').onclick = () => {
   prefs.theme = prefs.theme === 'light' ? 'dark' : 'light';
@@ -1005,13 +1008,17 @@ $('themeBtn').onclick = () => {
 };
 applyTheme();
 
-// 全画面は、動画の枠ごと広げる（繰り返しはそのまま続く）
-$('fsBtn').onclick = () => {
-  const box = $('playerBox');
-  if (!box.requestFullscreen) return toast('このブラウザーでは全画面にできません');
-  box.requestFullscreen().catch(() => toast('全画面にできませんでした'));
-};
-$('fsExit').onclick = () => document.exitFullscreen();
+// ---- 全画面 ----
+// ブラウザーの全画面機能が使えなくても広がるように、画面いっぱいの表示は CSS で行う
+function setFull(on) {
+  document.body.classList.toggle('full', on);
+  if (on) document.documentElement.requestFullscreen?.()?.catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen();
+}
+$('fsBtn').onclick = () => setFull(true);
+$('fsExit').onclick = () => setFull(false);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('full'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setFull(false); });
 
 $('addForm').onsubmit = (e) => {
   e.preventDefault();
@@ -1077,7 +1084,7 @@ document.addEventListener('keydown', (e) => {
 // 動画をクリックするとキー操作が YouTube 側に移るので、すぐにアプリへ戻す
 setInterval(() => {
   const active = document.activeElement;
-  if (active && active.tagName === 'IFRAME' && !document.fullscreenElement) {
+  if (active && active.tagName === 'IFRAME' && (!document.fullscreenElement || document.fullscreenElement === document.documentElement)) {
     active.blur();
     window.focus();
   }

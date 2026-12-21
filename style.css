@@ -191,3 +191,13 @@ body.full #fsExit { display: inline-flex; position: fixed; left: 8px; top: 50%; 
 #toast { z-index: 30; }
 
 #speedValue { font-size: 16px; width: 62px; }
+
+/* 横向きのタブレット：一覧を狭め、動画を大きくする。区間の番号ボタンまではスクロールせずに見える高さ */
+@media (pointer: coarse) and (min-width: 1001px) and (orientation: landscape) {
+  aside { width: 280px; padding: 8px 8px 0; }
+  .song img { width: 72px; }
+  .song { gap: 6px; padding: 5px; }
+  .titleRow { display: none; } /* 曲名は一覧の選択中の曲で分かるので、動画の高さに回す */
+  #stage { padding: 8px 10px; }
+  #playerBox { max-width: calc(max(260px, 100dvh - 222px) * var(--ar)); }
+}

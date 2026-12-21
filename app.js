@@ -879,7 +879,6 @@ function fillSelect(select, values, format) {
 fillSelect($('repeat'), C.REPEATS, (n) => (n ? `${n}回で停止` : '無限'));
 fillSelect($('wait'), C.WAITS, (n) => (n ? `${n}秒` : 'なし'));
 
-$('playBtn').onclick = togglePlay;
 $('pointA').onclick = () => setPoint('start');
 $('pointB').onclick = () => setPoint('end');
 $('exportBtn').onclick = () => {

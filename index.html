@@ -17,7 +17,7 @@
       <button type="submit">追加</button>
     </form>
     <button id="themeBtn" title="画面の明るさを切り替え"></button>
-    <button id="wideBtn">動画を大きく</button>
+    <button id="wideBtn">一覧を隠す</button>
   </header>
 
   <main>
@@ -26,6 +26,7 @@
         <div id="player"></div>
         <div id="empty">右の一覧から曲を選んでください。<br>まだ無い場合は、上の欄に YouTube の URL を貼り付けます。</div>
         <div id="count" class="hidden"></div>
+        <button id="fsExit">全画面を終了</button>
         <div id="error" class="hidden"></div>
       </div>
       <div class="row titleRow"><div id="songTitle" class="grow"></div><button id="starCurrent" class="hidden"></button></div>
@@ -35,6 +36,7 @@
           <button id="pointA">始点 A</button>
           <button id="pointB">終点 B</button>
           <span class="divider"></span>
+          <button id="fsBtn">全画面</button>
           <button id="restartBtn">頭出し</button>
           <button id="backBtn" title="← キー">−5秒</button>
           <button id="forwardBtn" title="→ キー">＋5秒</button>

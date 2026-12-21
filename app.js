@@ -986,7 +986,7 @@ $('sort').onchange = (e) => { prefs.sort = e.target.value; savePrefs(); renderLi
 function toggleWide() {
   prefs.wide = document.body.classList.toggle('wide');
   savePrefs();
-  $('wideBtn').textContent = prefs.wide ? '一覧を表示' : '動画を大きく';
+  $('wideBtn').textContent = prefs.wide ? '一覧を表示' : '一覧を隠す';
 }
 $('wideBtn').onclick = toggleWide;
 if (prefs.wide) toggleWide();
@@ -1004,6 +1004,14 @@ $('themeBtn').onclick = () => {
   applyTheme();
 };
 applyTheme();
+
+// 全画面は、動画の枠ごと広げる（繰り返しはそのまま続く）
+$('fsBtn').onclick = () => {
+  const box = $('playerBox');
+  if (!box.requestFullscreen) return toast('このブラウザーでは全画面にできません');
+  box.requestFullscreen().catch(() => toast('全画面にできませんでした'));
+};
+$('fsExit').onclick = () => document.exitFullscreen();
 
 $('addForm').onsubmit = (e) => {
   e.preventDefault();

@@ -114,8 +114,6 @@ dialog h2 { font-size: 15px; margin: 4px 0 8px; }
   .handle { width: 30px; margin-left: -15px; }
 }
 @media (max-width: 1000px) {
-  #wideBtn { display: none; }
-  body.wide aside { display: flex; }
   #playerBox, body.wide #playerBox { max-width: calc(62dvh * var(--ar)); }
 }
 @media (max-width: 600px) {
@@ -164,3 +162,10 @@ dialog h2 { font-size: 15px; margin: 4px 0 8px; }
   #addForm { gap: 6px; min-width: 0; }
   #addUrl { width: 0; }
 }
+
+/* 一覧を隠したら、空いた横幅まで動画を広げる（縦横比はそのまま。画面の高さは超えない） */
+body.wide #playerBox { max-width: calc((100dvh - 80px) * var(--ar)); }
+/* 全画面 */
+#fsExit { display: none; }
+#playerBox:fullscreen, body.wide #playerBox:fullscreen { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; margin: 0; border-radius: 0; }
+#playerBox:fullscreen #fsExit { display: block; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); z-index: 5; background: rgba(0,0,0,.55); color: #fff; border: 1px solid #888; opacity: .75; }
